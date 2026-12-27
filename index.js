@@ -18,7 +18,7 @@ let dbClient = null;
 let ayarCol = null;
 
 let baglantiDurumu = "GİRİŞ BEKLİYOR";
-let girisAsamasi = "NUMARA"; // NUMARA, KOD, SIFRE, BAGLI
+let girisAsamasi = "NUMARA";
 let bekleyenTelefon = "";
 let bekleyenHash = "";
 
@@ -36,6 +36,7 @@ let kayitliAyarlar = {
   etiket: "",
   hiz: 10,
   mod: "sirali",
+  rastgeleSayiMod: "acik",
   mesajlar: "",
   grupIsimleri: "",
   isimHiz: 30,
@@ -96,15 +97,21 @@ function mesajDongusunuCalistir() {
         ? Math.floor(Math.random() * havuz.length)
         : mesajSayaci % havuz.length;
 
-      const rastgeleSayi = Math.floor(Math.random() * 1000) + 1;
       const hamMesaj = kayitliAyarlar.etiket ? `${kayitliAyarlar.etiket} ${havuz[idx]}` : havuz[idx];
-      const sonMesaj = `${hamMesaj} #${rastgeleSayi}`;
+      let sonMesaj = hamMesaj;
+      let logEk = "";
+
+      if (kayitliAyarlar.rastgeleSayiMod === "acik") {
+        const rastgeleSayi = Math.floor(Math.random() * 1000) + 1;
+        sonMesaj = `${hamMesaj} #${rastgeleSayi}`;
+        logEk = ` (Ek: #${rastgeleSayi})`;
+      }
 
       for (const h of hedefler) {
         await client.sendMessage(hedefCoz(h), { message: sonMesaj });
       }
       mesajSayaci++;
-      logEkle(`Tur #${mesajSayaci} gönderildi (Ek: #${rastgeleSayi}).`);
+      logEkle(`Tur #${mesajSayaci} gönderildi${logEk}.`);
     } catch (e) {
       if (e.seconds) {
         logEkle(`Telegram FloodWait: ${e.seconds} sn bekleniyor...`);
@@ -408,11 +415,14 @@ const htmlSayfa = `<!DOCTYPE html>
     </div>
 
     <div class="card">
-      <div class="title"><span>💬 Otomatik Mesaj (Sonuna #1-1000 Ekler)</span><span id="bMes" class="badge off">DURDURULDU</span></div>
+      <div class="title"><span>💬 Otomatik Mesaj</span><span id="bMes" class="badge off">DURDURULDU</span></div>
       <div class="row">
         <div class="col"><label>Ön Ek / Etiket</label><input type="text" id="etiketInput" oninput="anlikKaydet()"></div>
         <div class="col"><label>Hız (Sn)</label><input type="number" id="hizInput" oninput="anlikKaydet()" value="10" min="5"></div>
-        <div class="col"><label>Mod</label><select id="modInput" onchange="anlikKaydet()"><option value="sirali">Sıralı</option><option value="rastgele">Rastgele</option></select></div>
+      </div>
+      <div class="row">
+        <div class="col"><label>Gönderim Modu</label><select id="modInput" onchange="anlikKaydet()"><option value="sirali">Sıralı</option><option value="rastgele">Rastgele</option></select></div>
+        <div class="col"><label>Rastgele Sayı (#1-1000)</label><select id="sayiModInput" onchange="anlikKaydet()"><option value="acik">Açık (#1-1000)</option><option value="kapali">Kapalı</option></select></div>
       </div>
       <label>Mesaj Havuzu (Her satıra bir mesaj)</label>
       <textarea id="mesajInput" oninput="anlikKaydet()" rows="3"></textarea>
@@ -451,6 +461,7 @@ const htmlSayfa = `<!DOCTYPE html>
         etiket: document.getElementById("etiketInput").value,
         hiz: document.getElementById("hizInput").value,
         mod: document.getElementById("modInput").value,
+        rastgeleSayiMod: document.getElementById("sayiModInput").value,
         mesajlar: document.getElementById("mesajInput").value,
         grupIsimleri: document.getElementById("isimInput").value,
         isimHiz: document.getElementById("isimHizInput").value
@@ -471,6 +482,7 @@ const htmlSayfa = `<!DOCTYPE html>
           document.getElementById("etiketInput").value = d.kayitliAyarlar.etiket || "";
           document.getElementById("hizInput").value = d.kayitliAyarlar.hiz || 10;
           document.getElementById("modInput").value = d.kayitliAyarlar.mod || "sirali";
+          document.getElementById("sayiModInput").value = d.kayitliAyarlar.rastgeleSayiMod || "acik";
           document.getElementById("mesajInput").value = d.kayitliAyarlar.mesajlar || "";
           document.getElementById("isimInput").value = d.kayitliAyarlar.grupIsimleri || "";
           document.getElementById("isimHizInput").value = d.kayitliAyarlar.isimHiz || 30;
@@ -556,6 +568,7 @@ const htmlSayfa = `<!DOCTYPE html>
           etiket: document.getElementById("etiketInput").value,
           hiz: document.getElementById("hizInput").value,
           mod: document.getElementById("modInput").value,
+          rastgeleSayiMod: document.getElementById("sayiModInput").value,
           hedefler: document.getElementById("hedefInput").value,
           mesajlar: document.getElementById("mesajInput").value
         })
